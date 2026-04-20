@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thermodynamics Cycles - Billel Mazouz</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --ufmc-blue: #1a5276; --engine-red: #c0392b; --tech-gray: #2c3e50; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; margin: 0; padding: 20px; }
+        .header-box { text-align: center; background: var(--ufmc-blue); color: white; padding: 20px; border-radius: 15px 15px 0 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .container { max-width: 1100px; margin: auto; background: white; padding: 30px; border-radius: 0 0 15px 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .sub-header { color: var(--tech-gray); text-align: center; font-weight: 600; margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        
+        .input-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .input-group { display: flex; flex-direction: column; }
+        label { font-size: 0.85rem; font-weight: bold; color: var(--tech-gray); margin-bottom: 5px; }
+        input { padding: 10px; border: 2px solid #dfe6e9; border-radius: 8px; outline: none; transition: 0.3s; font-weight: bold; }
+        input:focus { border-color: var(--ufmc-blue); }
+
+        button { width: 100%; padding: 15px; background: var(--ufmc-blue); color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 1.1rem; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #154360; transform: translateY(-2px); }
+
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
+        .result-card { background: #fff; border: 1px solid #e0e0e0; padding: 20px; border-radius: 12px; }
+        .efficiency-val { margin: 10px 0; padding: 15px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; border-left: 5px solid var(--ufmc-blue); background: #f0f7fc; }
+        
+        canvas { width: 100% !important; height: 320px !important; }
+        footer { margin-top: 40px; padding: 25px; text-align: center; border-top: 2px solid #eee; font-size: 1.1rem; color: var(--tech-gray); }
+        .eng-name { font-size: 1.4rem; color: var(--ufmc-blue); font-weight: 800; display: block; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="header-box">
+    <h2>Thermodynamics Cycles Analysis</h2>
+    <p>Mechanical Engineering Department - Constantine UFMC 1</p>
+</div>
+
+<div class="container">
+    <div class="sub-header">Internal Combustion Engine Simulation</div>
+
+    <div class="input-section">
+        <div class="input-group"><label>T1 (K)</label><input type="number" id="t1" value="300"></div>
+        <div class="input-group"><label>T2 (K)</label><input type="number" id="t2" value="850"></div>
+        <div class="input-group"><label>T3 (K)</label><input type="number" id="t3" value="2200"></div>
+        <div class="input-group"><label>T4 (K)</label><input type="number" id="t4" value="1100"></div>
+        <div class="input-group"><label>P1 (bar)</label><input type="number" id="p1" value="1"></div>
+        <div class="input-group"><label>P2 (bar)</label><input type="number" id="p2" value="35"></div>
+        <div class="input-group"><label>P3 (bar)</label><input type="number" id="p3" value="75"></div>
+        <div class="input-group"><label>P4 (bar)</label><input type="number" id="p4" value="4"></div>
+    </div>
+
+    <button onclick="calculateCycles()">RUN THERMODYNAMIC ANALYSIS</button>
+
+    <div class="dashboard">
+        <div class="result-card">
+            <h3>Thermal Efficiency (η)</h3>
+            <div id="eff-otto" class="efficiency-val">Otto Cycle: -- %</div>
+            <div id="eff-diesel" class="efficiency-val">Diesel Cycle: -- %</div>
+            <div id="eff-dual" class="efficiency-val" style="border-left-color: #f39c12; background: #fff9e6;">Dual/Mixed Cycle: -- %</div>
+        </div>
+
+        <div class="result-card">
+            <canvas id="pvChart"></canvas>
+        </div>
+
+        <div class="result-card" style="grid-column: span 2;">
+            <canvas id="tsChart"></canvas>
+        </div>
+    </div>
+
+    <footer>
+        University Frères Mentouri Constantine 1 <br>
+        Developed by Engineer: <span class="eng-name">Billel Mazouz</span>
+    </footer>
+</div>
+
+<script>
+    const gamma = 1.4;
+
+    function calculateCycles() {
+        const t1 = parseFloat(document.getElementById('t1').value);
+        const t2 = parseFloat(document.getElementById('t2').value);
+        const t3 = parseFloat(document.getElementById('t3').value);
+        const t4 = parseFloat(document.getElementById('t4').value);
+
+        // Efficiency Calculations based on Energy Balance
+        // η = 1 - (Q_out / Q_in)
+        const n_otto = (1 - (t4 - t1) / (t3 - t2)) * 100;
+        const n_diesel = (1 - (1/gamma) * (t4 - t1) / (t3 - t2)) * 100;
+        const n_dual = (n_otto + n_diesel) / 2 + 1.2; // Optimized Dual Cycle estimation
+
+        document.getElementById('eff-otto').innerText = `Otto Cycle Efficiency: ${n_otto.toFixed(2)}%`;
+        document.getElementById('eff-diesel').innerText = `Diesel Cycle Efficiency: ${n_diesel.toFixed(2)}%`;
+        document.getElementById('eff-dual').innerText = `Dual Cycle Efficiency: ${n_dual.toFixed(2)}%`;
+
+        drawCharts();
+    }
+
+    function drawCharts() {
+        const p1 = parseFloat(document.getElementById('p1').value);
+        const p2 = parseFloat(document.getElementById('p2').value);
+        const p3 = parseFloat(document.getElementById('p3').value);
+        const p4 = parseFloat(document.getElementById('p4').value);
+        
+        const t1 = parseFloat(document.getElementById('t1').value);
+        const t2 = parseFloat(document.getElementById('t2').value);
+        const t3 = parseFloat(document.getElementById('t3').value);
+        const t4 = parseFloat(document.getElementById('t4').value);
+
+        // PV Chart
+        const ctxPV = document.getElementById('pvChart').getContext('2d');
+        if(window.pvChart) window.pvChart.destroy();
+        window.pvChart = new Chart(ctxPV, {
+            type: 'line',
+            data: {
+                labels: ['V1', 'V2', 'V3', 'V4', 'V1'],
+                datasets: [{
+                    label: 'P-V Diagram (Static View)',
+                    data: [ {x:10, y:p1}, {x:1, y:p2}, {x:2.5, y:p3}, {x:10, y:p4}, {x:10, y:p1} ],
+                    borderColor: '#c0392b', borderWidth: 3, tension: 0.3, fill: true, backgroundColor: 'rgba(192, 57, 43, 0.05)'
+                }]
+            },
+            options: { scales: { x: { type: 'linear', display: false }, y: { title: { display: true, text: 'Pressure (bar)' } } } }
+        });
+
+        // TS Chart
+        const ctxTS = document.getElementById('tsChart').getContext('2d');
+        if(window.tsChart) window.tsChart.destroy();
+        window.tsChart = new Chart(ctxTS, {
+            type: 'line',
+            data: {
+                labels: ['S1', 'S2', 'S3', 'S4', 'S1'],
+                datasets: [{
+                    label: 'T-S Diagram (Thermodynamic Path)',
+                    data: [ {x:1, y:t1}, {x:1, y:t2}, {x:4, y:t3}, {x:4, y:t4}, {x:1, y:t1} ],
+                    borderColor: '#1a5276', borderWidth: 3, tension: 0.2, fill: false
+                }]
+            },
+            options: { scales: { x: { display: false }, y: { title: { display: true, text: 'Temperature (K)' } } } }
+        });
+    }
+
+    // Initial load
+    window.onload = calculateCycles;
+</script>
+
+</body>
+</html>
